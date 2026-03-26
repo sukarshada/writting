@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة رتّب واكتب - إعداد شدا عابد</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, "Noto Sans Arabic", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #dff7ff 0%, #fff4fb 50%, #fff8e8 100%);
+      color: #243447;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 18px; }
+    .card {
+      background: rgba(255,255,255,0.96);
+      border-radius: 28px;
+      box-shadow: 0 14px 38px rgba(0,0,0,0.08);
+      padding: 22px;
+      margin-bottom: 18px;
+      border: 1px solid rgba(255,255,255,0.7);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    .subtitle { color: #667085; line-height: 1.8; font-size: 18px; }
+    .made-by {
+      display: inline-block; background: #ede9fe; color: #5b21b6;
+      padding: 9px 14px; border-radius: 999px; font-weight: 700; margin-top: 10px;
+    }
+    .top-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
+    .stat {
+      background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 18px;
+      padding: 14px; text-align: center; font-weight: 700;
+    }
+    .pill {
+      display: inline-block; background: #fff7ed; color: #9a3412;
+      padding: 8px 13px; border-radius: 999px; font-weight: 700; margin-bottom: 10px;
+    }
+    .stage { display: none; }
+    .stage.active { display: block; }
+    .scene-box {
+      background: #f9fbff; border: 1px solid #dce8f5; border-radius: 22px;
+      padding: 16px; margin: 12px 0 16px;
+    }
+    .story {
+      background: #f4f8ff; border-right: 5px solid #60a5fa; border-radius: 16px;
+      padding: 14px; line-height: 1.9; margin-bottom: 14px;
+    }
+    .picture-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+    .pic-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 18px;
+      padding: 16px 12px; text-align: center; min-height: 120px;
+    }
+    .emoji { font-size: 42px; margin-bottom: 8px; display: block; }
+    .drag-area {
+      display: grid; gap: 16px; grid-template-columns: 1fr; margin-top: 12px;
+    }
+    .pool {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 10px 0;
+    }
+    .drag-item {
+      background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+      border-radius: 16px; padding: 12px 14px; cursor: grab; user-select: none;
+      font-weight: 700; min-width: 120px; text-align: center;
+    }
+    .order-slots {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px;
+    }
+    .slot {
+      min-height: 110px; border: 2px dashed #b6c0cf; background: #fcfcff;
+      border-radius: 18px; padding: 12px;
+    }
+    .slot-title { font-weight: 700; margin-bottom: 8px; color: #475467; }
+    .dropped {
+      background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 14px;
+      padding: 10px 12px; margin-top: 8px; font-weight: 700; text-align: center;
+    }
+    button {
+      border: none; border-radius: 16px; padding: 13px 18px; font-size: 17px;
+      font-family: inherit; cursor: pointer; transition: .18s ease;
+    }
+    button:hover { transform: translateY(-1px); opacity: 0.97; }
+    .main-btn { background: #4f46e5; color: white; font-weight: 700; }
+    .ghost-btn { background: #e5e7eb; color: #111827; font-weight: 700; }
+    .choice-btn {
+      width: 100%; background: #f8fafc; border: 1px solid #d6dde6;
+      color: #111827; text-align: right; margin-bottom: 10px;
+    }
+    .choice-btn.correct { background: #dcfce7; border-color: #22c55e; }
+    .choice-btn.wrong { background: #fee2e2; border-color: #ef4444; }
+    .write-box {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 18px;
+      padding: 16px; margin-top: 12px;
+    }
+    input[type="text"] {
+      width: 100%; padding: 14px; border-radius: 14px; border: 1px solid #cfd8e3;
+      font-size: 20px; font-family: inherit; margin-top: 10px; text-align: center;
+    }
+    .feedback { min-height: 28px; margin-top: 10px; font-weight: 700; }
+    .ok { color: #15803d; }
+    .bad { color: #b91c1c; }
+    .nav-row {
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      align-items: center; margin-top: 16px;
+    }
+    .small { color: #667085; font-size: 14px; line-height: 1.7; }
+    .final-box {
+      background: #fff7ed; border: 1px solid #fdba74; border-radius: 20px;
+      padding: 18px; line-height: 1.9;
+    }
+    .star-rank {
+      display: inline-block; background: #ede9fe; color: #4c1d95;
+      border-radius: 16px; padding: 10px 14px; font-weight: 700; margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      .card { padding: 18px; border-radius: 22px; }
+      .emoji { font-size: 36px; }
+      input[type="text"] { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>✏️ لعبة رتّب واكتب</h1>
+      <p class="subtitle">
+        لعبة قصيرة وممتعة لطفل في الصف الأول.
+        الهدف هو ترتيب الخطوات بالترتيب الصحيح، ثم اختيار الكلمة المناسبة أو كتابتها.
+        اللعبة مناسبة لجلسة قصيرة وتدعم التسلسل، الانتباه، وفهم خطوات الكتابة.
+      </p>
+      <div class="made-by">إعداد: شدا عابد</div>
+
+      <div class="top-grid">
+        <div class="stat">المستوى <span id="stageNum">1</span> / 4</div>
+        <div class="stat">⭐ النقاط: <span id="score">0</span></div>
+        <div class="stat">🏅 النجوم: <span id="stars">0</span></div>
+      </div>
+    </div>
+
+    <div id="stage1" class="card stage active">
+      <div class="pill">المستوى 1: رتب خطوات الكتابة</div>
+      <h2>كيف أكتب الكلمة؟</h2>
+      <div class="scene-box">
+        <div class="story">
+          انظر إلى الخطوات.
+          اسحب البطاقات إلى الأماكن الصحيحة من 1 إلى 4.
+        </div>
+
+        <div class="picture-row">
+          <div class="pic-card"><span class="emoji">👀</span>أنظر إلى الصورة</div>
+          <div class="pic-card"><span class="emoji">🧠</span>أفكر في الكلمة</div>
+          <div class="pic-card"><span class="emoji">✏️</span>أكتب الكلمة</div>
+          <div class="pic-card"><span class="emoji">✅</span>أراجع</div>
+        </div>
+
+        <div class="drag-area">
+          <div class="pool" id="pool1">
+            <div class="drag-item" draggable="true" data-type="1">👀 أنظر إلى الصورة</div>
+            <div class="drag-item" draggable="true" data-type="2">🧠 أفكر في الكلمة</div>
+            <div class="drag-item" draggable="true" data-type="3">✏️ أكتب الكلمة</div>
+            <div class="drag-item" draggable="true" data-type="4">✅ أراجع</div>
+          </div>
+
+          <div class="order-slots">
+            <div class="slot" data-zone="1"><div class="slot-title">1</div></div>
+            <div class="slot" data-zone="2"><div class="slot-title">2</div></div>
+            <div class="slot" data-zone="3"><div class="slot-title">3</div></div>
+            <div class="slot" data-zone="4"><div class="slot-title">4</div></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="main-btn" onclick="checkOrderStage1()">تحقّق</button>
+      <div class="feedback" id="f1"></div>
+      <div class="nav-row">
+        <div class="small">رتب كل البطاقات بالترتيب الصحيح.</div>
+        <button class="main-btn" id="next1" disabled onclick="goToStage(2)">التالي</button>
+      </div>
+    </div>
+
+    <div id="stage2" class="card stage">
+      <div class="pill">المستوى 2: اختر الصورة الصحيحة</div>
+      <h2>ما الكلمة المناسبة؟</h2>
+      <div class="scene-box">
+        <div class="story">
+          اقرأ الكلمة أو اطلب من الكبير أن يقرأها لك، ثم اختر الصورة المناسبة.
+        </div>
+
+        <div class="write-box">
+          <h3 style="text-align:center;">الكلمة: <span style="color:#4f46e5;">قَلَم</span></h3>
+        </div>
+
+        <div id="choices2" style="margin-top:14px;">
+          <button class="choice-btn" onclick="checkChoiceStage2(1, this)">🍎 تُفّاحَة</button>
+          <button class="choice-btn" onclick="checkChoiceStage2(2, this)">✏️ قَلَم</button>
+          <button class="choice-btn" onclick="checkChoiceStage2(3, this)">🚗 سَيّارَة</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="f2"></div>
+      <div class="nav-row">
+        <div class="small">اختر الصورة أو الكلمة الصحيحة.</div>
+        <button class="main-btn" id="next2" disabled onclick="goToStage(3)">التالي</button>
+      </div>
+    </div>
+
+    <div id="stage3" class="card stage">
+      <div class="pill">المستوى 3: اكتب الكلمة</div>
+      <h2>اكتب الكلمة التي تراها</h2>
+      <div class="scene-box">
+        <div class="story">
+          انظر إلى الصورة، ثم اكتب الكلمة في المربع.
+        </div>
+
+        <div class="pic-card" style="max-width:260px; margin:0 auto;">
+          <span class="emoji" style="font-size:52px;">🐟</span>
+          <div style="font-size:18px; font-weight:700;">ما هذه؟</div>
+        </div>
+
+        <div class="write-box">
+          <label><strong>اكتب الكلمة هنا:</strong></label>
+          <input type="text" id="fishInput" placeholder="اكتب هنا" />
+          <button class="main-btn" style="margin-top:10px;" onclick="checkWriting()">تحقّق</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="f3"></div>
+      <div class="nav-row">
+        <div class="small">الإجابة الصحيحة: سمكة أو سمك.</div>
+        <button class="main-btn" id="next3" disabled onclick="goToStage(4)">التالي</button>
+      </div>
+    </div>
+
+    <div id="stage4" class="card stage">
+      <div class="pill">المستوى 4: اختر الخطوة الناقصة</div>
+      <h2>ما الخطوة الناقصة؟</h2>
+      <div class="scene-box">
+        <div class="story">
+          لدينا تسلسل ناقص. اختر الخطوة المفقودة حتى تكتمل المهمة.
+        </div>
+
+        <div class="picture-row">
+          <div class="pic-card"><span class="emoji">👀</span>أنظر</div>
+          <div class="pic-card"><span class="emoji">❓</span>؟</div>
+          <div class="pic-card"><span class="emoji">✏️</span>أكتب</div>
+          <div class="pic-card"><span class="emoji">✅</span>أراجع</div>
+        </div>
+
+        <div id="choices4" style="margin-top:14px;">
+          <button class="choice-btn" onclick="checkChoiceStage4(1, this)">🧠 أفكر</button>
+          <button class="choice-btn" onclick="checkChoiceStage4(2, this)">🏃 أجري</button>
+          <button class="choice-btn" onclick="checkChoiceStage4(3, this)">🍽️ آكل</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="f4"></div>
+      <div class="nav-row">
+        <div class="small">اختر الخطوة الصحيحة لإكمال التسلسل.</div>
+        <button class="main-btn" id="finishBtn" disabled onclick="finishGame()">إنهاء اللعبة</button>
+      </div>
+    </div>
+
+    <div id="finalStage" class="card stage">
+      <div class="pill">أحسنت</div>
+      <h2>🎉 انتهت اللعبة</h2>
+      <div class="final-box">
+        <p><strong>عمل رائع!</strong></p>
+        <p>لقد أنهيت لعبة رتّب واكتب.</p>
+        <p>تدرّبت على:</p>
+        <ul>
+          <li>التسلسل</li>
+          <li>الانتباه</li>
+          <li>اختيار الإجابة الصحيحة</li>
+          <li>فهم خطوات الكتابة</li>
+        </ul>
+        <p>النقاط النهائية: <strong><span id="finalScore">0</span></strong></p>
+        <div class="star-rank" id="finalRank">عدد النجوم: 0</div>
+      </div>
+      <div class="nav-row">
+        <button class="ghost-btn" onclick="location.reload()">إعادة اللعب</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let score = 0;
+    let stars = 0;
+    let currentStage = 1;
+    let draggedItem = null;
+
+    function updateTop() {
+      document.getElementById("score").textContent = score;
+      document.getElementById("stars").textContent = stars;
+      document.getElementById("stageNum").textContent = currentStage;
+    }
+
+    function setFeedback(id, text, ok) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "feedback " + (ok ? "ok" : "bad");
+    }
+
+    function goToStage(n) {
+      document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+      document.getElementById("stage" + n).classList.add("active");
+      currentStage = n;
+      updateTop();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
+    function attachDragHandlers() {
+      document.querySelectorAll(".drag-item").forEach(item => {
+        item.addEventListener("dragstart", () => {
+          draggedItem = item;
+        });
+      });
+
+      document.querySelectorAll(".slot").forEach(slot => {
+        slot.addEventListener("dragover", e => e.preventDefault());
+        slot.addEventListener("drop", e => {
+          e.preventDefault();
+          if (!draggedItem) return;
+          if (slot.querySelector(".dropped")) return;
+          const clone = draggedItem.cloneNode(true);
+          clone.classList.add("dropped");
+          clone.classList.remove("drag-item");
+          clone.setAttribute("draggable", "false");
+          clone.dataset.type = draggedItem.dataset.type;
+          slot.appendChild(clone);
+          draggedItem.remove();
+          draggedItem = null;
+        });
+      });
+    }
+
+    function checkOrderStage1() {
+      const slots = document.querySelectorAll(".slot");
+      let total = 0;
+      let correct = 0;
+
+      slots.forEach(slot => {
+        const item = slot.querySelector(".dropped");
+        if (item) {
+          total++;
+          if (item.dataset.type === slot.dataset.zone) correct++;
+        }
+      });
+
+      if (total < 4) {
+        setFeedback("f1", "❌ أكمل ترتيب كل البطاقات أولًا.", false);
+        return;
+      }
+
+      if (correct === 4) {
+        setFeedback("f1", "✅ ممتاز! رتبت الخطوات بشكل صحيح.", true);
+        if (!document.getElementById("next1").dataset.done) {
+          score += 12;
+          stars += 1;
+          document.getElementById("next1").dataset.done = "yes";
+          updateTop();
+        }
+        document.getElementById("next1").disabled = false;
+      } else {
+        setFeedback("f1", "❌ هناك خطوة في المكان الخطأ. حاول مرة أخرى.", false);
+      }
+    }
+
+    function checkChoiceStage2(choice, btn) {
+      const all = document.querySelectorAll("#choices2 .choice-btn");
+      if (document.getElementById("next2").dataset.locked === "yes") return;
+      all.forEach(b => b.disabled = true);
+      document.getElementById("next2").dataset.locked = "yes";
+
+      if (choice === 2) {
+        btn.classList.add("correct");
+        setFeedback("f2", "✅ صحيح! هذه كلمة قَلَم.", true);
+        score += 8;
+        stars += 1;
+        updateTop();
+        document.getElementById("next2").disabled = false;
+      } else {
+        btn.classList.add("wrong");
+        all[1].classList.add("correct");
+        setFeedback("f2", "❌ ليست الإجابة الصحيحة. الإجابة الصحيحة هي: قَلَم.", false);
+      }
+    }
+
+    function normalizeArabic(text) {
+      return text.trim().replace(/\s+/g, "");
+    }
+
+    function checkWriting() {
+      const val = normalizeArabic(document.getElementById("fishInput").value);
+      const good = ["سمكة", "سمك"];
+      if (good.includes(val)) {
+        setFeedback("f3", "✅ رائع! كتبت الكلمة بشكل صحيح.", true);
+        if (!document.getElementById("next3").dataset.done) {
+          score += 10;
+          stars += 1;
+          document.getElementById("next3").dataset.done = "yes";
+          updateTop();
+        }
+        document.getElementById("next3").disabled = false;
+      } else {
+        setFeedback("f3", "❌ حاول مرة أخرى. انظر إلى الصورة وفكر بالكلمة.", false);
+      }
+    }
+
+    function checkChoiceStage4(choice, btn) {
+      const all = document.querySelectorAll("#choices4 .choice-btn");
+      if (document.getElementById("finishBtn").dataset.locked === "yes") return;
+      all.forEach(b => b.disabled = true);
+      document.getElementById("finishBtn").dataset.locked = "yes";
+
+      if (choice === 1) {
+        btn.classList.add("correct");
+        setFeedback("f4", "✅ ممتاز! الخطوة الناقصة هي: أفكر.", true);
+        score += 10;
+        stars += 1;
+        updateTop();
+        document.getElementById("finishBtn").disabled = false;
+      } else {
+        btn.classList.add("wrong");
+        all[0].classList.add("correct");
+        setFeedback("f4", "❌ ليست الخطوة الصحيحة. الخطوة الناقصة هي: أفكر.", false);
+      }
+    }
+
+    function finishGame() {
+      document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+      document.getElementById("finalStage").classList.add("active");
+      document.getElementById("finalScore").textContent = score;
+      document.getElementById("finalRank").textContent = "عدد النجوم: " + stars;
+      window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
+    attachDragHandlers();
+    updateTop();
+  </script>
+</body>
+</html>
